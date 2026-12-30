@@ -62,7 +62,7 @@ async function effacerPartie(id){ const g=parties[id]; delete parties[id]; nuage
 const rafraichir=()=>{ if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))&&!anim) dessine(); else statut(); };
 const texteStatut=()=>nuage.etat==='absent'?(sauveOK?'Sur cet appareil seulement':'Pas enregistrée'):nuage.etat==='panne'||nuage.etat==='lent'?'En ligne : nouvel essai…':nuage.etat==='cherche'?'Connexion…':nuage.attente.size||nuage.occupe?'Enregistrement…':'Enregistrée en ligne';
 function statut(){ document.querySelectorAll('.statut').forEach(e=>{ e.textContent=texteStatut(); e.dataset.e=nuage.etat; }); }
-addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') envoyer(); else if(nuage.db&&nuage.etat==='panne') relire(); }); addEventListener('pagehide',()=>envoyer());
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') envoyer(); else if(nuage.db&&(nuage.etat==='panne'||BASE&&!nuage.occupe&&!nuage.attente.size)) relire(); }); addEventListener('pagehide',()=>envoyer());
 /* ---- Copie de secours : toute la partie dans un texte ---- */
 const b64=u=>{ let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); };
 async function passer(u,flux){ return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(flux)).arrayBuffer()); }
@@ -72,7 +72,7 @@ async function lireSecours(t){ t=t.replace(/\s+/g,''); let u=Uint8Array.from(ato
 async function retrouver(t){
   t=t.trim(); if(!t) return {erreur:'Écrivez un code.'};
   if(/^PE[01]\./.test(t)) try{ const g=await lireSecours(t); if(!g||!g.id||!Array.isArray(g.mondes)) throw 0; const moi=parties[g.id]; if(moi&&rev(moi)>rev(g)) return {id:g.id,note:'Votre partie est déjà plus avancée que cette copie.'}; ecrire(g); return {id:g.id}; }catch(e){ return {erreur:'Cette copie est incomplète. Vérifiez qu’elle a été collée en entier.'}; }
-  const c=normCode(t), l=Object.values(parties).find(g=>g.code===c); if(l) return {id:l.id};
+  const c=normCode(t), l=Object.values(parties).find(g=>g.code===c); if(l){ if(BASE&&nuage.db) try{ const s=await nuage.db.doc('parties/'+c).get(); if(s.exists) adopter(s.data()); }catch(e){} return {id:l.id}; } // l'autre appareil a pu avancer
   if(!nuage.db) return {erreur:'La sauvegarde en ligne n’est pas joignable pour le moment.'};
   try{ const s=await nuage.db.doc('parties/'+c).get(); if(!s.exists) return {erreur:`Aucune partie avec le code ${/^[A-Z]+-\d+$/.test(c)?c:'indiqué'}.`}; const g=adopter(s.data()); return g?{id:g.id}:{erreur:'Cette partie est illisible.'}; }catch(e){ return {erreur:'La sauvegarde en ligne ne répond pas. Réessayez.'}; }
 }
