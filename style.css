@@ -1,0 +1,95 @@
+:root{color-scheme:dark;--fond:#0e3136;--pan:#17474c;--pan2:#215a5e;--nuit:#0a2327;--creme:#f7ecd4;--doux:#b9cfc4;--corail:#ff8662;--menthe:#9fdcc8;--encre:#0b2529}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--fond);color:var(--creme);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;position:relative;background:var(--fond);overflow:hidden}
+h1,h2,h3{font-family:Federo,"Alegreya Sans",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,56px)}h2{font-size:27px}h3{font-size:21px}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--menthe);outline-offset:2px}
+button:disabled{cursor:default}
+svg{display:block}.gl{width:26px;height:26px}
+.b{min-height:50px;padding:10px 18px;border-radius:12px;background:var(--corail);color:var(--encre);font-weight:800;text-align:center}
+.b:active{transform:translateY(1px)}.b:disabled{background:var(--pan2);color:var(--doux)}
+.b.s{background:var(--pan2);color:var(--creme)}
+.petit{font-size:15px;color:var(--doux);line-height:1.35}
+header{display:grid;grid-template-columns:repeat(2,1fr);background:var(--nuit);padding:8px 16px;gap:10px;font-size:15px;line-height:1.2}
+header b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header span{color:var(--doux);font-size:14px}
+#vue{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+#vue>*+*{margin-top:14px}
+#tour{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--pan)}
+#tour div{flex:1;line-height:1.2}#tour i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--corail);margin-right:5px}#tour i.v{background:none;box-shadow:inset 0 0 0 2px var(--doux)}
+#tour .b{min-height:46px;padding:8px 16px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--nuit);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{min-height:56px;text-align:center;font-size:14px;color:var(--doux);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:24px;height:24px}nav button[aria-current=page]{color:var(--corail)}
+.paysage{width:100%;height:100%}
+.pan{background:var(--pan);border-radius:14px;padding:14px}
+/* Porte */
+#porte{display:flex;justify-content:center}#porte svg{width:min(66vw,30vh,300px);min-width:180px}
+#roue{transition:transform .28s ease-in-out}
+.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:360px;margin-inline:auto}
+.cases button{aspect-ratio:1;max-height:62px;width:100%;border-radius:12px;background:var(--nuit);display:grid;place-items:center;border:2px solid transparent}
+.cases .sel{border-color:var(--creme)}.cases .lit{background:var(--corail);color:var(--encre)}.cases .mal{border-color:var(--corail);border-style:dashed}
+.cases .fixe{background:var(--menthe);color:var(--encre)}
+.clavier{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}.clavier button{height:48px;border-radius:9px;background:var(--pan2);display:grid;place-items:center}
+.duo{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.liste{display:grid;gap:8px}
+.ligne{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--pan);border-radius:12px;padding:8px 12px 8px 8px;min-height:60px;width:100%}
+.ligne b{display:block;line-height:1.2}.ligne .vig{width:62px;height:46px;border-radius:8px;overflow:hidden}
+.ligne .portrait{width:50px;height:52px;border-radius:8px}
+.ligne em{font-style:normal;font-weight:700;color:var(--corail);font-size:15px;text-align:right}
+.jauge{height:8px;border-radius:4px;background:var(--nuit);position:relative;margin-top:6px;overflow:hidden}.jauge i{position:absolute;top:0;bottom:0;background:var(--menthe)}.jauge i.n{background:var(--corail)}
+.jauge.c::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--creme)}
+/* Carte */
+.cadre{margin:-16px -16px 0;position:relative}#carte{background:var(--nuit);max-height:56vh;overflow:auto;scrollbar-width:none}#carte svg{width:100%;max-height:56vh}#carte.z svg{width:240%;max-height:none}.loupe{position:absolute;right:12px;bottom:12px;background:var(--pan2)}#carte text{font:700 11px "Alegreya Sans",sans-serif;fill:var(--creme);paint-order:stroke;stroke:var(--nuit);stroke-width:3px;text-anchor:middle;pointer-events:none}
+#carte g[data-a]{cursor:pointer}
+/* Savoirs */
+.puces{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
+.puces button{flex:none;min-height:44px;padding:6px 14px;border-radius:22px;background:var(--pan);font-weight:700}.puces button[aria-pressed=true]{background:var(--creme);color:var(--encre)}
+/* Nous */
+.ban{height:190px;margin:-16px -16px 0;position:relative}.ban .portrait{position:absolute;left:16px;bottom:-26px;width:92px;height:97px;border-radius:14px;border:4px solid var(--fond)}
+.id{padding-left:112px;min-height:44px}
+dl{margin:0;display:grid;gap:10px}dl div{display:grid;grid-template-columns:118px 1fr;gap:10px;line-height:1.3}dt{color:var(--doux);font-size:15px}dd{margin:0;font-weight:700}dd span{display:block;font-weight:500;color:var(--doux);font-size:15px}
+.but{display:grid;gap:6px}.but .r{display:grid;grid-template-columns:1fr auto;font-size:15px;gap:2px 8px}.but .jauge{grid-column:1/-1;margin:0}
+.tal{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:16px}.tal div{display:flex;justify-content:space-between;gap:8px}.tal b{font-weight:800}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.jr li{display:grid;grid-template-columns:34px 1fr;font-size:16px;line-height:1.3}.jr li span{color:var(--corail);font-weight:800}
+/* Scènes, feuilles, accueil */
+.plein{position:absolute;inset:0;background:var(--fond);z-index:5;display:flex;flex-direction:column;overflow-y:auto}
+.plein .img{flex:0 0 clamp(170px,36%,330px);position:relative}.plein .img .portrait{position:absolute;right:16px;bottom:-22px;width:88px;height:92px;border-radius:14px;border:4px solid var(--fond)}
+.plein .corps{flex:1;padding:18px 16px 22px;display:flex;flex-direction:column;gap:14px}
+.plein .corps .bas{margin-top:auto;display:grid;gap:9px}
+.ch{width:100%;min-height:56px;padding:10px 14px;border-radius:12px;background:var(--pan);font-weight:700;line-height:1.25}.ch span{display:block;font-weight:500;font-size:15px;color:var(--menthe)}.ch:disabled{opacity:.5}.ch:active{background:var(--pan2)}
+.ef li{padding:8px 12px;border-radius:9px;background:var(--pan);font-size:16px;line-height:1.3}
+.verdict{font-weight:800;color:var(--menthe)}.verdict.ko{color:var(--corail)}
+.voile{position:absolute;inset:0;background:#071a1dcc;z-index:6;display:flex;align-items:flex-end}
+.feuille{width:100%;max-height:88%;overflow-y:auto;background:var(--fond);border-radius:20px 20px 0 0;padding:18px 16px 22px;display:grid;gap:13px}
+.tete{display:grid;grid-template-columns:auto 1fr 44px;gap:12px;align-items:start}.tete .portrait{width:76px;height:80px;border-radius:12px}.tete.sans{grid-template-columns:1fr 44px}
+.x{width:44px;height:44px;border-radius:50%;background:var(--pan);display:grid;place-items:center}
+#accueil[data-plein] .img{flex:0 0 30%;min-height:170px}.partie{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
+#accueil:not([data-plein]) .img{flex:1 1 56%;min-height:240px}#accueil .corps{flex:0 0 auto}
+@media(prefers-reduced-motion:no-preference){.onde{animation:o 2.4s ease-in-out infinite alternate;transform-origin:150px 150px}@keyframes o{to{transform:scale(1.13)}}.feuille{animation:f .2s ease-out}@keyframes f{from{transform:translateY(40px)}}}
+@media(prefers-reduced-motion:reduce){#roue{transition:none}}
+.puces button:disabled{opacity:1}.puces button:disabled[aria-pressed=false]{background:none;box-shadow:inset 0 0 0 2px var(--pan2);color:var(--doux)}
+.obs{display:grid;gap:8px}.duo.egal,.obs .duo{grid-template-columns:1fr 1fr}.obs .b{min-height:46px;padding:8px}
+.phrase{font:400 30px/1.3 Federo,"Alegreya Sans",sans-serif;display:flex;flex-wrap:wrap;gap:4px 14px}.phrase mark{background:var(--corail);color:var(--encre);border-radius:8px;padding:0 10px}.phrase .su{color:var(--menthe)}
+.nego{height:18px;border-radius:9px;background:var(--nuit);position:relative;overflow:hidden;margin-bottom:6px}.nego i{position:absolute;inset:0 auto 0 0;background:var(--menthe);transition:width .3s}.nego b{position:absolute;top:0;bottom:0;width:4px;background:var(--corail)}
+.code{color:var(--corail);font-weight:800;padding:4px 0}.grandcode{font:400 40px/1.1 Federo,"Alegreya Sans",sans-serif;color:var(--corail)}.large{width:100%}
+.statut::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--corail);margin-right:7px}.statut[data-e=ok]::before{background:var(--menthe)}
+textarea{width:100%;font:600 17px/1.4 "Alegreya Sans",sans-serif;color:var(--creme);background:var(--nuit);border:2px solid var(--pan2);border-radius:12px;padding:12px;resize:none}
+/* Jauges du peuple */
+.jauges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;padding:4px 16px 9px;background:var(--nuit);min-height:44px;align-items:center}.jauges>span{display:grid;grid-template-columns:18px 1fr;gap:2px 6px;align-items:center;font-size:13px;color:var(--doux)}.jauges svg{width:18px;height:18px}.jauges i{height:8px;border-radius:4px;background:var(--pan2);overflow:hidden}.jauges i b{display:block;height:100%;background:var(--menthe);transition:width .4s}.jauges .vif{color:var(--corail)}.jauges .vif i b{background:var(--corail)}.jauges small{display:none}.jauges em{grid-column:1/-1;font-style:normal;font-weight:800;font-size:15px;color:var(--menthe);text-align:center}.jauges em.n{color:var(--corail)}
+.jauges.ouvert{border-radius:12px;padding:9px 12px;cursor:default}.jauges.ouvert small{display:block;grid-column:1/-1;font-size:13px;text-align:center}
+.ch .ind{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:4px}.ch .ind b{font-weight:700}.ch .ind svg{width:19px;height:19px;color:var(--creme)}
+.ch.clair{background:var(--pan2)}
+/* Difficulté */
+.diff{display:grid;gap:9px}.diff>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.diff>div:first-child b{font:400 24px Federo,sans-serif;color:var(--corail)}.crans{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.crans i{height:9px;border-radius:5px;background:var(--nuit)}.crans i.p{background:var(--corail)}.diff p{font-size:16px;line-height:1.35}
+/* Toile des savoirs, flotte */
+#toile{background:var(--nuit);height:52vh;overflow:auto;scrollbar-width:none;display:grid}#toile svg{width:100%;margin:auto}#toile.z svg{width:1290px}#toile::-webkit-scrollbar,#carte::-webkit-scrollbar{display:none}#toile g{cursor:pointer}
+#toile text{font:700 9px "Alegreya Sans",sans-serif;fill:var(--creme);text-anchor:middle;paint-order:stroke;stroke:var(--nuit);stroke-width:3px;pointer-events:none}#toile text.loin{fill:#9dbdb4}#toile text.gd{font:400 34px Federo,sans-serif;stroke-width:7px}
+.puces button i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px}.cadre.bas2{margin-top:12px}
+.nf{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.nf svg{width:44px}.nf span span{display:block}.ch .nf span{font-size:inherit;color:inherit}.ch .nf .petit{font-size:15px;color:var(--doux);font-weight:500}.nef[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--corail)}
