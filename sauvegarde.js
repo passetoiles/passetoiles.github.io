@@ -49,8 +49,12 @@ async function connecter(){
   const t=setTimeout(()=>{ if(nuage.etat==='cherche'){ nuage.etat='lent'; statut(); } },10000);
   try{ nuage.db=BASE?baseWeb(BASE):window.claude&&window.claude.use?await window.claude.use('db'):null; }catch(e){ nuage.db=null; }
   if(!nuage.db){ clearTimeout(t); nuage.etat='absent'; rafraichir(); return; }
-  await relire(); clearTimeout(t);
+  await relire(); clearTimeout(t); if(BASE){ ouvrirLien(); try{ navigator.storage.persist(); }catch(e){} }
 }
+/* Lien direct vers une partie : adresse#CODE */
+const lienPartie=c=>location.origin+location.pathname+'#'+c;
+async function ouvrirLien(){ const c=normCode(decodeURIComponent(location.hash.slice(1))); if(!/^[A-Z]+-\d+$/.test(c)) return; history.replaceState(null,'',location.pathname+location.search); const r=await retrouver(c); if(r.id) ACT.reprendre(r.id); else { ecran='accueil'; feuille={t:'code',v:c,e:r.erreur}; } dessine(); }
+if(BASE) addEventListener('hashchange',()=>{ if(nuage.db) ouvrirLien(); });
 async function relire(){
   try{ const q=await nuage.db.collection('parties').get(); q.docs.forEach(s=>adopter(s.data())); nuage.etat='ok'; const enLigne=new Map(q.docs.map(s=>[s.data().id,s.data().rev]));
     for(const g of Object.values(parties)) if(!enLigne.has(g.id)||enLigne.get(g.id)<rev(g)){ if(!g.code) g.code=nouveauCode(); nuage.attente.add(g.id); }
