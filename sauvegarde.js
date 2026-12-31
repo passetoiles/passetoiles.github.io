@@ -39,7 +39,7 @@ async function envoyer(){ // une seule écriture à la fois
       await ref.set({id:g.id,rev:rev(g),nom:g.nom,cycle:g.cycle,joue:g.joue||0,j:JSON.stringify(g)});
     }catch(e){ console.error('sauvegarde en ligne',e&&e.code); nuage.lus.delete(g.code); nuage.attente.add(id); rate=true; break; }
   }
-  nuage.occupe=false; nuage.etat=rate?'panne':'ok'; statut(); if(nuage.attente.size) nuage.minuteur=setTimeout(envoyer,rate?8000:300);
+  nuage.occupe=false; nuage.etat=rate?'panne':'ok'; statut(); if(nuage.attente.size) nuage.minuteur=setTimeout(envoyer,rate?8000:300); else if(BASE) suivreCompte();
 }
 function adopter(d){ // une copie en ligne plus avancée remplace la nôtre
   let g; try{ g=lirePartie(d.j); }catch(e){ return null; } if(!g) return null; const moi=parties[g.id]; if(moi&&rev(moi)>=rev(g)) return moi;
@@ -49,20 +49,20 @@ async function connecter(){
   const t=setTimeout(()=>{ if(nuage.etat==='cherche'){ nuage.etat='lent'; statut(); } },10000);
   try{ nuage.db=BASE?baseWeb(BASE):window.claude&&window.claude.use?await window.claude.use('db'):null; }catch(e){ nuage.db=null; }
   if(!nuage.db){ clearTimeout(t); nuage.etat='absent'; rafraichir(); return; }
-  await relire(); clearTimeout(t); if(BASE){ ouvrirLien(); try{ navigator.storage.persist(); }catch(e){} }
+  await relire(); clearTimeout(t); if(BASE){ await ouvrirLien(); inviterCompte(); try{ navigator.storage.persist(); }catch(e){} }
 }
 /* Lien direct vers une partie : adresse#CODE */
 const lienPartie=c=>location.origin+location.pathname+'#'+c;
 async function ouvrirLien(){ const c=normCode(decodeURIComponent(location.hash.slice(1))); if(!/^[A-Z]+-\d+$/.test(c)) return; history.replaceState(null,'',location.pathname+location.search); const r=await retrouver(c); if(r.id) ACT.reprendre(r.id); else { ecran='accueil'; feuille={t:'code',v:c,e:r.erreur}; } dessine(); }
 if(BASE) addEventListener('hashchange',()=>{ if(nuage.db) ouvrirLien(); });
 async function relire(){
-  try{ const q=await nuage.db.collection('parties').get(); q.docs.forEach(s=>adopter(s.data())); nuage.etat='ok'; const enLigne=new Map(q.docs.map(s=>[s.data().id,s.data().rev]));
+  try{ if(BASE) await synchroCompte(); const q=await nuage.db.collection('parties').get(); q.docs.forEach(s=>adopter(s.data())); nuage.etat='ok'; const enLigne=new Map(q.docs.map(s=>[s.data().id,s.data().rev]));
     for(const g of Object.values(parties)) if(!enLigne.has(g.id)||enLigne.get(g.id)<rev(g)){ if(!g.code) g.code=nouveauCode(); nuage.attente.add(g.id); }
-    if(nuage.attente.size) programmer(100);
+    if(nuage.attente.size) programmer(100); else if(BASE) suivreCompte();
   }catch(e){ console.error('lecture en ligne',e&&e.code); nuage.etat='panne'; setTimeout(relire,8000); }
   rafraichir();
 }
-async function effacerPartie(id){ const g=parties[id]; delete parties[id]; nuage.attente.delete(id); try{ localStorage.removeItem(PRE+id); }catch(e){} if(nuage.db&&g&&g.code) try{ await nuage.db.doc('parties/'+g.code).delete(); }catch(e){ console.error(e); } }
+async function effacerPartie(id){ const g=parties[id]; if(BASE&&g) oublierPartie(g.code); delete parties[id]; nuage.attente.delete(id); try{ localStorage.removeItem(PRE+id); }catch(e){} if(nuage.db&&g&&g.code) try{ await nuage.db.doc('parties/'+g.code).delete(); }catch(e){ console.error(e); } }
 const rafraichir=()=>{ if(!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))&&!anim) dessine(); else statut(); };
 const texteStatut=()=>nuage.etat==='absent'?(sauveOK?'Sur cet appareil seulement':'Pas enregistrée'):nuage.etat==='panne'||nuage.etat==='lent'?'En ligne : nouvel essai…':nuage.etat==='cherche'?'Connexion…':nuage.attente.size||nuage.occupe?'Enregistrement…':'Enregistrée en ligne';
 function statut(){ document.querySelectorAll('.statut').forEach(e=>{ e.textContent=texteStatut(); e.dataset.e=nuage.etat; }); }
@@ -78,5 +78,5 @@ async function retrouver(t){
   if(/^PE[01]\./.test(t)) try{ const g=await lireSecours(t); if(!g||!g.id||!Array.isArray(g.mondes)) throw 0; const moi=parties[g.id]; if(moi&&rev(moi)>rev(g)) return {id:g.id,note:'Votre partie est déjà plus avancée que cette copie.'}; ecrire(g); return {id:g.id}; }catch(e){ return {erreur:'Cette copie est incomplète. Vérifiez qu’elle a été collée en entier.'}; }
   const c=normCode(t), l=Object.values(parties).find(g=>g.code===c); if(l){ if(BASE&&nuage.db) try{ const s=await nuage.db.doc('parties/'+c).get(); if(s.exists) adopter(s.data()); }catch(e){} return {id:l.id}; } // l'autre appareil a pu avancer
   if(!nuage.db) return {erreur:'La sauvegarde en ligne n’est pas joignable pour le moment.'};
-  try{ const s=await nuage.db.doc('parties/'+c).get(); if(!s.exists) return {erreur:`Aucune partie avec le code ${/^[A-Z]+-\d+$/.test(c)?c:'indiqué'}.`}; const g=adopter(s.data()); return g?{id:g.id}:{erreur:'Cette partie est illisible.'}; }catch(e){ return {erreur:'La sauvegarde en ligne ne répond pas. Réessayez.'}; }
+  try{ const s=await nuage.db.doc('parties/'+c).get(); if(!s.exists) return {erreur:`Aucune partie avec le code ${/^[A-Z]+-\d+$/.test(c)?c:'indiqué'}.`}; const g=adopter(s.data()); if(BASE&&g) suivreCompte(); return g?{id:g.id}:{erreur:'Cette partie est illisible.'}; }catch(e){ return {erreur:'La sauvegarde en ligne ne répond pas. Réessayez.'}; }
 }
